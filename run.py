@@ -46,14 +46,20 @@ def create_venv():
         venv.create(venv_path, with_pip=True)
         logging.info("Virtual environment created successfully")
         return True
-    except Exception as e:
+    except (Exception, SystemExit) as e:
+        # Debian/Ubuntu's venv exits (SystemExit) when ensurepip is missing
         logging.error(f"Failed to create virtual environment: {e}")
+        logging.error("On Debian/Ubuntu, install the venv package, e.g.: "
+                      f"sudo apt install python3-venv (or python{sys.version_info.major}.{sys.version_info.minor}-venv)")
+        # Remove the partial venv (python without pip) so the next start retries cleanly
+        import shutil
+        shutil.rmtree(venv_path, ignore_errors=True)
         return False
 
 def install_dependencies():
     """Install dependencies in the virtual environment"""
     deps_file = os.path.join(os.path.dirname(os.path.realpath(__file__)), "deps.txt")
-    pip_executable = get_pip_executable()
+    pip_cmd = [get_python_executable(), "-m", "pip"]
     
     if not os.path.exists(deps_file):
         logging.error(f"Dependencies file not found: {deps_file}")
@@ -64,13 +70,13 @@ def install_dependencies():
     try:
         # Upgrade pip first
         logging.info("Upgrading pip...")
-        result = subprocess.run([pip_executable, "install", "--upgrade", "pip"], 
+        result = subprocess.run(pip_cmd + ["install", "--upgrade", "pip"], 
                               capture_output=True, text=True, check=True)
         logging.info("pip upgraded successfully")
         
         # Install dependencies with verbose output
         logging.info("Installing dependencies...")
-        result = subprocess.run([pip_executable, "install", "-r", deps_file, "-v"], 
+        result = subprocess.run(pip_cmd + ["install", "-r", deps_file, "-v"], 
                               capture_output=True, text=True, check=True)
         logging.info("Dependencies installed successfully")
         
