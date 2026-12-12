@@ -8,6 +8,7 @@ This guide walks you through installing and running system2mqtt for the first ti
 
 - **Python 3.6+** installed on your system
 - A running **MQTT broker** (e.g. [Mosquitto](https://mosquitto.org/), [EMQX](https://www.emqx.io/), or the broker built into Home Assistant)
+- On Debian/Ubuntu, the **`python3-venv`** package (`sudo apt install python3-venv`)
 - Internet access to install Python dependencies (first run only)
 
 ### Optional prerequisites

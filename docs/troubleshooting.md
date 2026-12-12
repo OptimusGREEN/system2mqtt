@@ -119,8 +119,13 @@ Debug output is written to both the log file and the console. This makes it much
 2. **`venv` module not available** — install it:
    ```sh
    # Debian/Ubuntu:
-   sudo apt install python3-venv
+   sudo apt install python3-venv   # or e.g. python3.12-venv
    ```
+   Symptoms in the log: `ensurepip is not available` and
+   `No such file or directory: '.../venv/bin/pip'`. A half-created `venv`
+   (with `python` but no `pip`) may be left behind; after installing the
+   package, delete it (`rm -rf venv`) and restart. If running under systemd and
+   the service hit its restart limit, run `sudo systemctl reset-failed s2m`.
 3. **Disk full** — check available disk space with `df -h`.
 4. **Permission error** — ensure you have write access to the system2mqtt directory.
 5. **Force reinstall** — if the virtual environment is corrupted, force a rebuild:
